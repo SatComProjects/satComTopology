@@ -86,6 +86,8 @@ class WalkerConstellationProperty(ConstellationProperty):
     inclination: float
     phase_difference_between_satellites: bool
     mean_revolution_per_day: float
+    # Epoch of the generated TLEs. None: the simulation start (set by the configuration manager).
+    epoch: Optional[datetime] = Field(default=None)
 
 
 class DawnDuskSunSynchronousOrbitConstellationData(BaseModel):
@@ -120,6 +122,7 @@ class WalkerConstellation(Constellation):
         )
         self.argument_of_perigee_degree = 0.0
         self.eccentricity = 0.0001
+        self.epoch = walker_constellation_property.epoch
 
         self.__init_constellation()
 
@@ -134,6 +137,7 @@ class WalkerConstellation(Constellation):
             inclination_degree=self.inclination,
             argument_of_perigee_degree=self.argument_of_perigee_degree,
             orbit_spreading_degree=self.ORBIT_SPREADING_DEGREE,
+            epoch=self.epoch,
         )
 
     def __get_configuration(self) -> WalkerConstellationData:
@@ -145,6 +149,7 @@ class WalkerConstellation(Constellation):
                 inclination=self.inclination,
                 phase_difference_between_satellites=self.phase_difference_between_satellites,
                 mean_revolution_per_day=self.mean_revolution_per_day,
+                epoch=self.epoch,
             ),
             constellation_two_line_elements=self.generated_two_line_elements,
         )

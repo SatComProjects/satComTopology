@@ -21,6 +21,18 @@ Constellations for Optimal Continuous Coverage”*.
 
 These rules ensure the generated Two-Line Elements reflect Walker constellations that respect the phase relationships and coverage geometry documented by Beste.
 
+### Epoch of the TLEs
+`WalkerConstellationProperty.epoch` is the date the generated orbital elements hold at:
+at that date, each plane is at its configured RAAN (plane `k` at `k × 360° / planes` for a
+Walker Delta, `k × 180° / planes` for a Walker Star) and each satellite at its mean anomaly.
+
+- In a simulation, leave it empty: the configuration manager sets it to the **simulation
+  start**, as for the dawn-dusk SSO shells.
+- Used directly, the constellation (and `generate_two_line_elements(..., epoch=None)`)
+  defaults to 1 January 2000, the epoch of the previous versions. Propagated to a later
+  date, the Earth's flattening (J2) has rotated every plane by the same angle since then:
+  the spacing between the planes is kept, but not their RAAN.
+
 ### Two Walker Constellations Exists
 - Walker Star Constellation: constellation where orbit planes are distributed around 180°
 - Walker Delta Constellation: constellation where orbits planes are distributed around 360°

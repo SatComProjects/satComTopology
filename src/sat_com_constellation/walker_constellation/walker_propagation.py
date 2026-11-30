@@ -1,3 +1,4 @@
+import datetime
 import math
 
 from sgp4.exporter import export_tle
@@ -7,6 +8,25 @@ from sgp4.vallado_cpp import WGS72
 
 from sat_com_constellation.utils import TwoLineElement, calculate_tle_line_checksum
 from sat_com_model.constants import MU_KM3_S2, RE_KM
+
+# Epoch of the TLEs when none is given: 1 January 2000, 00:00 UTC.
+DEFAULT_TLE_EPOCH = datetime.datetime(2000, 1, 1)
+
+
+def tle_epoch_field(epoch: datetime.datetime) -> str:
+    """
+    The epoch field of a TLE line 1 (columns 19-32): 2-digit year, then the day of the year
+    with its fraction, e.g. 1 January 2026 06:00 UTC -> "26001.25000000".
+    """
+    start_of_year = datetime.datetime(epoch.year, 1, 1)
+    day_of_year = 1 + (epoch - start_of_year).total_seconds() / 86400.0
+    return f"{epoch.year % 100:02d}{day_of_year:012.8f}"
+
+
+def _to_naive_utc(epoch: datetime.datetime) -> datetime.datetime:
+    if epoch.tzinfo is not None:
+        epoch = epoch.astimezone(datetime.timezone.utc).replace(tzinfo=None)
+    return epoch
 
 
 def generate_two_line_elements(
@@ -19,7 +39,28 @@ def generate_two_line_elements(
     eccentricity: float = 0.00001,
     argument_of_perigee_degree: float = 0.0,
     orbit_spreading_degree: float = 360,
+    epoch: datetime.datetime | None = None,
 ) -> list[TwoLineElement]:
+    """
+    TLEs of a Walker constellation.
+
+    `epoch`: the date the orbital elements hold at (RAAN, mean anomaly). Use the simulation
+    start: the planes are then where the configuration puts them at the start of the
+    simulation. Defaults to `DEFAULT_TLE_EPOCH` (1 January 2000): propagated to a later date,
+    the Earth's flattening (J2) has rotated every plane by the same angle since.
+    A timezone-aware epoch is converted to UTC.
+    """
+    epoch = _to_naive_utc(epoch if epoch is not None else DEFAULT_TLE_EPOCH)
+    jd, fr = jday(
+        epoch.year,
+        epoch.month,
+        epoch.day,
+        epoch.hour,
+        epoch.minute,
+        epoch.second + epoch.microsecond / 1e6,
+    )
+    epoch_field = tle_epoch_field(epoch)
+
     satellite_counter = 0
     two_line_elements = []
 
@@ -85,11 +126,6 @@ def generate_two_line_elements(
                     n_sat * 360 / number_of_satellites_per_plane
                 )
 
-            # Epoch is set to the year 2000
-            # This conveniently in TLE format gives 00001.00000000
-            # for the epoch year and Julian day fraction entry
-            jd, fr = jday(2000, 1, 1, 0, 0, 0)
-
             # Use SGP-4 to generate TLE
             sat_sgp4 = Satrec()
 
@@ -131,9 +167,9 @@ def generate_two_line_elements(
             # Line 1 has some problems: there are unknown characters entered for the international
             # designator, and the Julian date is not respected
             # As such, we set our own bogus international designator 00000ABC
-            # and we set our own epoch date as 1 January, 2000
-            # Why it's 00001.00000000: https://www.celestrak.com/columns/v04n03/#FAQ04
-            tle_line1 = line1[:7] + "U 00000ABC 00001.00000000 " + line1[33:]
+            # and write the epoch ourselves (YYDDD.DDDDDDDD, e.g. 00001.00000000 for 1 January 2000)
+            # Format: https://www.celestrak.com/columns/v04n03/#FAQ04
+            tle_line1 = line1[:7] + f"U 00000ABC {epoch_field} " + line1[33:]
             tle_line1 = tle_line1[:68] + str(
                 calculate_tle_line_checksum(tle_line1[:68])
             )

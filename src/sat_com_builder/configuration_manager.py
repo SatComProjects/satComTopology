@@ -358,6 +358,11 @@ class BaseConfigurationManager(ConfigurationManager):
             return
 
         for shell in self.simulation_property.walker_shells:
+            if shell.constellation_property.epoch is None:
+                shell.constellation_property.epoch = (
+                    simulation_manager.time_manager.current_time
+                )
+
             if shell.type == "star":
                 shell_constellation = WalkerStarConstellation(
                     walker_constellation_property=shell.constellation_property

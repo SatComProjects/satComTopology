@@ -43,6 +43,9 @@ def test_load_single_shell_simulation():
                     "inclination": 70.0,
                     "phase_difference_between_satellites": True,
                     "mean_revolution_per_day": 12,
+                    # The expected links below were measured with TLEs generated on
+                    # 1 January 2000, the epoch used before Walker shells took the simulation start.
+                    "epoch": "2000-01-01 00:00:00",
                 },
                 "orbital_connectivity_property": {
                     "adjacent_inter_satellite_shifting": 0,

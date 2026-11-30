@@ -127,6 +127,13 @@ These still work, and will be removed in a future version:
 - `configure_access_to_group_packages.sh`.
 
 ### Fixed
+- **Walker shells: TLEs generated at the simulation start.** The Walker TLEs had an epoch on
+  1 January 2000, so a simulation propagated them over decades: the J2 precession had rotated
+  every plane (by 266° for a OneWeb-like shell in 2026), and the configured RAANs did not
+  say where the planes were. The configuration manager now sets the epoch to the simulation
+  start, as for the SSO shells: at the start, every plane is at its configured RAAN.
+  New optional `WalkerConstellationProperty.epoch` to choose another date, also kept on
+  `WalkerShell.epoch`; `generate_two_line_elements` takes an `epoch` (default: 1 January 2000).
 - Ground links kept by an until-disconnection strategy (`best-angle-until-disconnection*`) never
   published `GSL_UPDATED` / `UTL_UPDATED`: their distance and elevation were refreshed, but event
   subscribers kept the values of the link creation. They now publish one update per tick.
@@ -177,6 +184,9 @@ Mean tick on one core, 100 ground stations, 60 s ticks:
   you read it, and read it under `model_data`. Drop `export_link_length`.
 - Replace `sat_com_model.models.create_*` with the factories of `sat_com_builder.factories`.
 - The ISL behavior of V4 is the `basic` model, which is the default: nothing to change.
+- Walker shells are now generated at the simulation start: on a given date, the satellites are
+  not where they were with V4. To get the V4 positions back, set
+  `"epoch": "2000-01-01 00:00:00"` in the `constellation_property` of the shell.
 
 ## SatComTopology V4.2 : Connectivity strategies
 We can change implement new connection strategies for ground-to-space connectivity.
