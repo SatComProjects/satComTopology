@@ -126,6 +126,8 @@ class WalkerConstellationProperty(ConstellationProperty):
     inclination: float
     phase_difference_between_satellites: bool
     mean_revolution_per_day: float
+    # Epoch of the generated TLEs. None: the simulation start (set by the configuration manager).
+    epoch: Optional[datetime] = Field(default=None)
     phasing_factor: Optional[int] = None
     design: Optional[DeltaDesignProperty] = None
 
@@ -167,6 +169,7 @@ class WalkerConstellation(Constellation):
         self.argument_of_latitude_offset_degree = 0.0
         self.argument_of_perigee_degree = 0.0
         self.eccentricity = 0.0001
+        self.epoch = walker_constellation_property.epoch
 
         self.__init_constellation()
 
@@ -194,6 +197,7 @@ class WalkerConstellation(Constellation):
             argument_of_latitude_offset_degree=(
                 self.argument_of_latitude_offset_degree
             ),
+            epoch=self.epoch,
         )
 
     def __get_configuration(self) -> WalkerConstellationData:
@@ -205,6 +209,7 @@ class WalkerConstellation(Constellation):
                 inclination=self.inclination,
                 phase_difference_between_satellites=self.phase_difference_between_satellites,
                 mean_revolution_per_day=self.mean_revolution_per_day,
+                epoch=self.epoch,
                 phasing_factor=self.phasing_factor,
                 design=self.design_property,
             ),

@@ -435,6 +435,8 @@ class WalkerShell(Shell):
     amount_of_satellite_per_orbit_plane: int
     inclination: float = Field(default=98.7)
     mean_revolution_per_day: float = Field(default=14.25)
+    # Epoch of the TLEs of the shell (the simulation start by default).
+    epoch: Optional[datetime.datetime] = Field(default=None)
     phasing_factor: Optional[int] = None
 
     adjacent_inter_satellite_shifting: int = Field(default=0)
