@@ -437,6 +437,7 @@ class WalkerShell(Shell):
     mean_revolution_per_day: float = Field(default=14.25)
     # Epoch of the TLEs of the shell (the simulation start by default).
     epoch: Optional[datetime.datetime] = Field(default=None)
+    phasing_factor: Optional[int] = None
 
     adjacent_inter_satellite_shifting: int = Field(default=0)
     maximum_connected_ground_object: Optional[int] = None
